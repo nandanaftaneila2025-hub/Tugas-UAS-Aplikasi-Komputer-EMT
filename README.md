@@ -13,7 +13,7 @@ Seluruh file dalam repository ini berisi kumpulan kode program, proses pengerjaa
 |---|---|
 | Nama | Nanda Naftaneila Fathiyyah |
 | NIM | 25030630013 |
-| Kelas | Matematika B 2025 |
+| Kelas | Matematika E 2025 |
 | Program Studi | Matematika |
 | Fakultas | Matematika dan Ilmu Pengetahuan Alam |
 | Universitas | Universitas Negeri Yogyakarta |
