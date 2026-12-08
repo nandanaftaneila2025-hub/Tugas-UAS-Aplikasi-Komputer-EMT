@@ -1,0 +1,1121 @@
+\documentclass[12pt,a4paper]{article}
+
+\usepackage[a4paper, margin=2.5cm]{geometry}
+\usepackage[bahasa]{babel}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath, amssymb, amsfonts}
+\usepackage{graphicx}
+\usepackage{enumitem}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{xcolor}
+\usepackage{listings}
+\usepackage{hyperref}
+
+\hypersetup{colorlinks=true, linkcolor=black, urlcolor=blue}
+
+% ---------- Style kode EMT ----------
+\definecolor{emtbg}{RGB}{245,245,245}
+\definecolor{emtcode}{RGB}{140,20,20}
+\definecolor{emtnote}{RGB}{0,90,40}
+
+\lstdefinestyle{emt}{
+  backgroundcolor=\color{emtbg},
+  basicstyle=\ttfamily\small\color{emtcode},
+  breaklines=true,
+  breakatwhitespace=true,
+  frame=single,
+  rulecolor=\color{gray!40},
+  showstringspaces=false,
+  tabsize=2,
+  captionpos=b
+}
+\lstset{style=emt}
+
+\newcommand{\emt}[1]{\texttt{\textcolor{emtcode}{#1}}}
+\newcommand{\catatan}[1]{\par\smallskip\noindent\textcolor{emtnote}{#1}\par\smallskip}
+
+\title{\textbf{EMT untuk Statistika}\\\large Tugas Aplikom 8 \\ Input dan Output Berkas (Membaca dan Menulis Data)}
+\author{Nanda \\ 25030630013}
+\date{}
+
+\begin{document}
+
+\maketitle
+
+Di notebook ini, kita akan menunjukkan plot, tes, dan distribusi statistik utama di Euler.
+
+Mari kita mulai dengan beberapa statistik deskriptif. Ini bukan pengantar untuk statistik, jadi kamu mungkin butuh sedikit latar belakang untuk memahami detailnya.
+
+% ================= 1. STATISTIK DESKRIPTIF =================
+\section{Statistik Deskriptif}
+
+Misalkan kita punya pengukuran berikut. Kita ingin menghitung nilai rata-rata dan deviasi standar yang terukur.
+
+\begin{lstlisting}
+>M=[1000,1004,998,997,1002,1001,998,1004,998,997]; ...
+median(M), mean(M), dev(M),
+% 999
+% 999.9
+% 2.72641400622
+\end{lstlisting}
+
+Kita dapat membuat diagram kotak-garis (box-and-whiskers plot) untuk data tersebut. Dalam kasus ini, tidak terdapat pencilan (outlier).
+
+\begin{lstlisting}
+>aspect(1.75); boxplot(M):
+\end{lstlisting}
+
+Kami menghitung probabilitas bahwa suatu nilai lebih besar dari 1005, dengan asumsi nilai-nilai yang terukur berasal dari distribusi normal.
+
+Semua fungsi untuk distribusi di Euler diakhiri dengan \texttt{...dis} dan menghitung fungsi distribusi kumulatif (CDF).
+
+Kami mencetak hasilnya dalam persentase (\%) dengan tingkat akurasi 2 digit menggunakan fungsi \texttt{print}.
+
+\begin{lstlisting}
+>print((1-normaldis(1005,mean(M),dev(M)))*100,2,unit=" %")
+% 3.07 %
+\end{lstlisting}
+
+Untuk contoh berikutnya, kita mengasumsikan jumlah pria dalam rentang ukuran tertentu sebagai berikut.
+
+\begin{lstlisting}
+>r=155.5:4:187.5; v=[22,71,136,169,139,71,32,8];
+\end{lstlisting}
+
+Berikut adalah plot distribusinya.
+
+\begin{lstlisting}
+>plot2d(r,v,a=150,b=200,c=0,d=190,bar=1,style="\/"):
+\end{lstlisting}
+
+Kita dapat memasukkan data mentah tersebut ke dalam sebuah tabel.
+
+Tabel merupakan metode untuk menyimpan data statistik. Tabel kita harus memuat tiga kolom: awal rentang, akhir rentang, dan jumlah pria dalam rentang tersebut.
+
+Tabel dapat dicetak dengan menyertakan judul kolom (header). Kita menggunakan vektor berisi string untuk menetapkan judul-judul kolom tersebut.
+
+\begin{lstlisting}
+>T:=r[1:8]' | r[2:9]' | v'; writetable(T,labc=["BB","BA","Frek"])
+\end{lstlisting}
+
+\begin{table}[h]
+\centering
+\begin{tabular}{ccc}
+\toprule
+\textbf{BB} & \textbf{BA} & \textbf{Frek} \\
+\midrule
+155.5 & 159.5 & 22 \\
+159.5 & 163.5 & 71 \\
+163.5 & 167.5 & 136 \\
+167.5 & 171.5 & 169 \\
+171.5 & 175.5 & 139 \\
+175.5 & 179.5 & 71 \\
+179.5 & 183.5 & 32 \\
+183.5 & 187.5 & 8 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Jika kita memerlukan nilai rata-rata dan statistik lainnya dari ukuran-ukuran tersebut, kita perlu menghitung titik tengah dari rentang-rentang yang ada. Kita dapat menggunakan dua kolom pertama dalam tabel kita untuk keperluan ini.
+
+Simbol ``$|$'' digunakan untuk memisahkan kolom, sedangkan fungsi ``writetable'' digunakan untuk menulis tabel tersebut, dengan opsi ``labc'' untuk menentukan judul kolom.
+
+\begin{lstlisting}
+>(T[,1]+T[,2])/2 // the midpoint of each interval
+% 157.5, 161.5, 165.5, 169.5, 173.5, 177.5, 181.5, 185.5
+\end{lstlisting}
+
+Namun, lebih mudah untuk melipat rentang-rentang tersebut dengan vektor $[1/2, 1/2]$.
+
+\begin{lstlisting}
+>M=fold(r,[0.5,0.5])
+% [157.5, 161.5, 165.5, 169.5, 173.5, 177.5, 181.5, 185.5]
+\end{lstlisting}
+
+Sekarang kita dapat menghitung rerata dan simpangan sampel dengan frekuensi yang telah diberikan.
+
+\begin{lstlisting}
+>{m,d}=meandev(M,v); m, d,
+% 169.901234568
+% 5.98912964449
+\end{lstlisting}
+
+Mari kita tambahkan distribusi normal dari nilai-nilai tersebut ke dalam diagram batang di atas. Rumus untuk distribusi normal dengan nilai rata-rata $m$ dan simpangan baku $d$ adalah:
+\begin{equation*}
+f(x) = \frac{1}{d\sqrt{2\pi}} e^{-\frac{(x-m)^2}{2d^2}}
+\end{equation*}
+
+Karena nilai-nilainya berada di antara 0 dan 1, maka untuk memplotnya pada diagram batang, nilai tersebut harus dikalikan dengan 4 kali jumlah total data.
+
+\begin{lstlisting}
+>plot2d("qnormal(x,m,d)*sum(v)*4", ...
+xmin=min(r),xmax=max(r),>add,color=red):
+\end{lstlisting}
+
+% ================= 2. DISTRIBUSI =================
+\section{Distribusi}
+
+\subsection{Distribusi Normal dan Eksponensial}
+
+Distribusi eksponensial jika fungsi kepadatan peluangnya (PDF) dinyatakan sebagai:
+\begin{equation*}
+f(x) = \lambda e^{-\lambda x}, \quad x \ge 0
+\end{equation*}
+dengan parameter $\lambda$.
+
+\begin{lstlisting}
+>plot2d(randexponential(1,1000,2),>distribution):
+\end{lstlisting}
+
+Untuk banyak distribusi, Euler dapat menghitung fungsi distribusi beserta kebalikannya.
+
+\begin{lstlisting}
+>plot2d("normaldis",-4,4):
+\end{lstlisting}
+
+Berikut adalah salah satu cara untuk memplot kuantil.
+
+\begin{lstlisting}
+>plot2d("qnormal(x,1,1.5)",-4,6); ...
+plot2d("qnormal(x,1,1.5)",a=2,b=5,>add,>filled):
+\end{lstlisting}
+
+Probabilitas untuk berada di area berwarna hijau adalah sebagai berikut.
+
+\begin{lstlisting}
+>normaldis(5,1,1.5)-normaldis(2,1,1.5)
+% 0.248662156979
+\end{lstlisting}
+
+Hal ini dapat dihitung secara numerik dengan integral berikut.
+
+\begin{lstlisting}
+>gauss("qnormal(x,1,1.5)",2,5)
+% 0.248662156979
+\end{lstlisting}
+
+Mari kita bandingkan distribusi binomial dengan distribusi normal yang memiliki nilai rata-rata dan simpangan yang sama. Fungsi \texttt{invbindis()} melakukan interpolasi linear di antara nilai-nilai bilangan bulat.
+
+\begin{lstlisting}
+>invbindis(0.95,1000,0.5), invnormaldis(0.95,500,0.5*sqrt(1000))
+% 525.516721219
+% 526.007419394
+\end{lstlisting}
+
+Fungsi \texttt{qdis()} merupakan kepadatan dari distribusi chi-square. Seperti biasa, Euler memetakan vektor ke fungsi ini. Dengan demikian, kita dapat dengan mudah membuat plot seluruh distribusi chi-square dengan derajat 5 hingga 30 melalui cara berikut.
+
+\begin{lstlisting}
+>plot2d("qchidis(x,(5:5:50)')",0,50):
+\end{lstlisting}
+
+Euler memiliki fungsi-fungsi yang akurat untuk mengevaluasi distribusi. Mari kita periksa \texttt{chidis()} dengan menggunakan integral.
+
+Penamaan fungsi-fungsi tersebut diupayakan agar konsisten. Contohnya:
+\begin{itemize}[leftmargin=1.2cm, itemsep=0pt]
+  \item distribusi chi-kuadrat adalah \texttt{chidis()},
+  \item fungsi inversnya adalah \texttt{invchidis()},
+  \item fungsi kepadatan (densitas)-nya adalah \texttt{qchidis()}.
+\end{itemize}
+
+Komplemen dari distribusi tersebut (ekor atas/upper tail) adalah \texttt{chicdis()}.
+
+\begin{lstlisting}
+>chidis(1.5,2), integrate("qchidis(x,2)",0,1.5)
+% 0.527633447259
+% 0.527633447259
+\end{lstlisting}
+
+\subsection{Distribusi Diskrit}
+
+Untuk mendefinisikan distribusi diskrit Anda sendiri, Anda dapat menggunakan metode berikut. Pertama, kita tetapkan fungsi distribusinya.
+
+\begin{lstlisting}
+>wd = 0|((1:6)+[-0.01,0.01,0,0,0,0])/6
+% [0, 0.165, 0.335, 0.5, 0.666667, 0.833333, 1]
+\end{lstlisting}
+
+Artinya, dengan probabilitas sebesar $wd[i+1]-wd[i]$, kita menghasilkan nilai acak $i$.
+
+Ini hampir merupakan distribusi seragam. Mari kita definisikan pembangkit bilangan acak untuk keperluan ini. Fungsi \texttt{find(v,x)} mencari nilai $x$ di dalam vektor $v$. Fungsi ini juga dapat digunakan untuk vektor $x$.
+
+\begin{lstlisting}
+>function wrongdice (n,m) := find(wd,random(n,m))
+\end{lstlisting}
+
+Kesalahan tersebut begitu halus sehingga kita baru bisa melihatnya setelah melalui sangat banyak iterasi.
+
+\begin{lstlisting}
+>columnsplot(getmultiplicities(1:6,wrongdice(1,1000000))):
+\end{lstlisting}
+
+Berikut adalah fungsi sederhana untuk memeriksa apakah nilai-nilai $1 \dots K$ dalam $v$ terdistribusi secara seragam. Kita menerima hasilnya jika untuk semua frekuensi berlaku:
+
+\begin{lstlisting}
+>function checkrandom (v, delta=1) ...
+K=max(v); n=cols(v); fr=getfrequencies(v,1:K);
+return max(fr/n-1/K)<delta/sqrt(n); endfunction
+\end{lstlisting}
+
+Memang, fungsi tersebut menolak distribusi seragam.
+
+\begin{lstlisting}
+>checkrandom(wrongdice(1,1000000))
+% 0
+\end{lstlisting}
+
+Dan ini menerima generator acak bawaan.
+
+\begin{lstlisting}
+>checkrandom(intrandom(1,1000000,6))
+% 1
+\end{lstlisting}
+
+Kita dapat menghitung distribusi binomial:
+
+\begin{lstlisting}
+>bindis(410,1000,0.4)
+% 0.751401349654
+\end{lstlisting}
+
+Fungsi Beta invers digunakan untuk menghitung selang kepercayaan Clopper-Pearson bagi parameter $p$. Tingkat yang digunakan secara baku adalah alfa.
+
+Makna dari selang ini adalah jika $p$ berada di luar selang tersebut, maka hasil pengamatan berupa 410 dari 1000 kejadian merupakan peristiwa yang jarang terjadi.
+
+\begin{lstlisting}
+>clopperpearson(410,1000)
+% [0.37932, 0.441212]
+\end{lstlisting}
+
+Perintah-perintah berikut merupakan cara langsung untuk memperoleh hasil di atas. Namun, untuk nilai $n$ yang besar, penjumlahan langsung menjadi tidak akurat dan lambat.
+
+\begin{lstlisting}
+>p=0.4; i=0:410; n=1000; sum(bin(n,i)*p^i*(1-p)^(n-i))
+% 0.751401349655
+\end{lstlisting}
+
+Omong-omong, \texttt{invbindis()} menghitung kebalikan dari \texttt{binomialsum()}.
+
+\begin{lstlisting}
+>invbindis(0.75,1000,0.4)
+% 409.932733047
+\end{lstlisting}
+
+Dalam permainan Bridge, kita mengasumsikan terdapat 5 kartu yang belum diketahui (dari total 52 kartu) yang tersebar di dua tangan (masing-masing 26 kartu). Mari kita hitung probabilitas munculnya distribusi yang lebih buruk daripada 3:2 (seperti 0:5, 1:4, 4:1, atau 5:0).
+
+\begin{lstlisting}
+>2*hypergeosum(1,5,13,26)
+% 0.321739130435
+\end{lstlisting}
+
+Terdapat pula simulasi distribusi multinomial.
+
+% ================= 3. MEMLOT DATA =================
+\section{Memplot Data}
+
+\subsection{Data Pemilu Jerman (Contoh)}
+
+\begin{table}[h]
+\centering
+\begin{tabular}{c|ccccc}
+\toprule
+\textbf{Tahun} & \textbf{CDU/CSU} & \textbf{SPD} & \textbf{FDP} & \textbf{Gr} & \textbf{Li} \\
+\midrule
+1990 & 48 & 36 & 12 & 1 & 3 \\
+1994 & 44 & 38 & 7 & 7 & 4 \\
+1998 & 37 & 45 & 6 & 7 & 5 \\
+2002 & 41 & 42 & 8 & 9 & 0 \\
+2005 & 37 & 36 & 10 & 8 & 9 \\
+2009 & 38 & 23 & 15 & 11 & 12 \\
+2013 & 49 & 31 & 0 & 10 & 10 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Tentukan beberapa warna untuk setiap pihak.
+
+\begin{lstlisting}
+>CP:=[rgb(0.5,0.5,0.5),red,yellow,green,rgb(0.8,0,0)];
+\end{lstlisting}
+
+Kini kita dapat memetakan hasil pemilihan umum tahun 2009 beserta perubahan-perubahannya ke dalam satu grafik. Kita dapat menambahkan vektor kolom ke masing-masing grafik tersebut.
+
+\begin{lstlisting}
+>figure(2,1); ...
+figure(1); columnsplot(BW[6,3:7],P,color=CP); ...
+figure(2); columnsplot(BW[6,3:7]-BW[5,3:7],P,color=CP); ...
+figure(0):
+\end{lstlisting}
+
+Plot data menggabungkan baris-baris data statistik ke dalam satu plot.
+
+\begin{lstlisting}
+>J:=BW[,1]'; DP:=BW[,3:7]'; ...
+dataplot(YT,BT',color=CP); ...
+labelbox(P,colors=CP,styles="[]",>points,w=0.2,x=0.3,y=0.4):
+\end{lstlisting}
+
+Plot kolom 3D menampilkan baris-baris data statistik dalam bentuk kolom. Kami menyediakan label untuk baris maupun kolom tersebut. ``Angle'' (sudut) merupakan sudut pandang tampilan.
+
+\begin{lstlisting}
+>columnsplot3d(BT,P,YT,angle=30°):
+\end{lstlisting}
+
+Tabel berikut menampilkan data dalam bentuk yang lebih padat. Jika diperlukan, lebar kolom akan diperluas untuk menyesuaikan dengan label kolom tersebut.
+
+\begin{lstlisting}
+>writetable(BT*100,wc=6,dc=0,>fixed,labc=P,labr=YT)
+\end{lstlisting}
+
+Perkalian matriks berikut menghasilkan jumlah persentase dari dua partai besar, yang menunjukkan bahwa partai-partai kecil telah memperoleh pijakan di parlemen hingga tahun 2009.
+
+\begin{lstlisting}
+>BT1:=(BT.[1;1;0;0;0])'*100
+% [84.29, 81.25, 81.1659, 82.7529, 72.9642, 61.8971, 79.8732]
+\end{lstlisting}
+
+Terdapat pula plot statistik sederhana. Kita menggunakannya untuk menampilkan garis dan titik secara bersamaan. Alternatif lainnya adalah dengan memanggil \texttt{plot2d} dua kali menggunakan opsi \texttt{>add}.
+
+\begin{lstlisting}
+>statplot(YT,BT1,"b"):
+\end{lstlisting}
+
+\subsection{Contoh Data Lain}
+
+\begin{lstlisting}
+>x | y
+% 1 | 2
+% 2 | 3
+% 3 | 1
+% 4 | 5
+% 5 | 6
+% 6 | 3
+% 7 | 7
+% 8 | 8
+% 9 | 9
+% 10 | 8
+\end{lstlisting}
+
+\begin{lstlisting}
+>X[,2:3]
+% 2 | 3
+% 7 | 8
+% 12 | 13
+% 17 | 18
+\end{lstlisting}
+
+\begin{lstlisting}
+>(1:5)*(1:5)'
+% 1 | 2 | 3 | 4 | 5
+% 2 | 4 | 6 | 8 | 10
+% 3 | 6 | 9 | 12 | 15
+% 4 | 8 | 12 | 16 | 20
+% 5 | 10 | 15 | 20 | 25
+\end{lstlisting}
+
+% ================= 4. PENGANTAR BAGI PENGGUNA R =================
+\section{Pengantar bagi Pengguna R Project}
+
+Jelas bahwa EMT tidak bersaing dengan R sebagai perangkat lunak statistik. Akan tetapi, EMT juga menyediakan berbagai prosedur dan fungsi statistik, sehingga dapat memenuhi kebutuhan-kebutuhan dasar. Terlebih lagi, EMT dilengkapi dengan paket-paket komputasi numerik serta sistem aljabar komputer.
+
+Catatan ini ditujukan bagi Anda yang sudah familier dengan R, namun perlu memahami perbedaan sintaks antara EMT dan R. Kami berupaya memberikan gambaran mengenai berbagai hal --- baik yang tampak jelas maupun yang tidak --- yang perlu Anda ketahui.
+
+Selain itu, kami juga akan membahas cara untuk melakukan pertukaran data di antara kedua sistem tersebut.
+
+Note that this is a work in progress.
+
+\subsection{Sintaks Dasar}
+
+Hal pertama yang dipelajari dalam R adalah cara membuat vektor. Dalam EMT, perbedaan utamanya adalah operator \texttt{:} dapat menerima nilai langkah (step size). Selain itu, operator ini memiliki tingkat prioritas (binding power) yang rendah.
+
+\begin{lstlisting}
+>n=10; 0:n/20:n-1
+% [0, 0.5, 1, 1.5, 2, 2.5, 3, 3.5, 4, 4.5, 5, 5.5, 6, 6.5, 7, 7.5, 8, 8.5, 9]
+\end{lstlisting}
+
+Fungsi \texttt{c()} tidak ada. Anda dapat menggunakan vektor untuk menggabungkan berbagai elemen.
+
+Contoh berikut --- seperti banyak contoh lainnya --- diambil dari dokumen ``Introduction to R'' yang disertakan dalam proyek R. Jika Anda membaca dokumen PDF tersebut, Anda akan mendapati bahwa tutorial ini mengikuti alur yang disajikan di dalamnya.
+
+\begin{lstlisting}
+>x=[10.4, 5.6, 3.1, 6.4, 21.7]; [x,0,x]
+% [10.4, 5.6, 3.1, 6.4, 21.7, 0, 10.4, 5.6, 3.1, 6.4, 21.7]
+\end{lstlisting}
+
+Operator titik dua dengan ukuran langkah di EMT digantikan oleh fungsi \texttt{seq()} di R. Kita dapat menuliskan fungsi ini di EMT.
+
+\begin{lstlisting}
+>function seq(a,b,c) := a:b:c; ... seq(0,-0.1,-1)
+% [0, -0.1, -0.2, -0.3, -0.4, -0.5, -0.6, -0.7, -0.8, -0.9, -1]
+\end{lstlisting}
+
+Fungsi \texttt{rep()} dalam R tidak tersedia di EMT. Untuk input berupa vektor, fungsi tersebut dapat ditulis sebagai berikut.
+
+\begin{lstlisting}
+>function rep(x:vector,n:index) := flatten(dup(x,n)); ... rep(x,2)
+% [10.4, 5.6, 3.1, 6.4, 21.7, 10.4, 5.6, 3.1, 6.4, 21.7]
+\end{lstlisting}
+
+Perhatikan bahwa ``='' atau ``:='' digunakan untuk penugasan. Operator ``->'' digunakan untuk satuan dalam EMT.
+
+\begin{lstlisting}
+>125km -> " miles"
+% 77.6713990297 miles
+\end{lstlisting}
+
+Operator ``<-'' untuk penugasan sebenarnya menyesatkan dan bukan ide yang baik dalam R. Berikut ini akan membandingkan $a$ dan $-4$ di EMT.
+
+\begin{lstlisting}
+>a=2; a<-4
+% 0
+\end{lstlisting}
+
+EMT maupun R memiliki vektor bertipe boolean. Akan tetapi, di EMT, angka 0 dan 1 digunakan untuk merepresentasikan nilai false (salah) dan true (benar). Sementara itu, di R, nilai true dan false tetap dapat digunakan dalam operasi aritmetika biasa, sama seperti di EMT.
+
+\begin{lstlisting}
+>x<5, %*x
+% [0, 0, 1, 0, 0]
+% [0, 0, 3.1, 0, 0]
+\end{lstlisting}
+
+EMT memunculkan galat atau menghasilkan NAN, bergantung pada flag ``errors''.
+
+\begin{lstlisting}
+>errors off; 0/0, isNAN(sqrt(-1)), errors on;
+% NAN 1
+\end{lstlisting}
+
+String dalam R dan EMT bersifat serupa. Keduanya menggunakan penyandian lokal (locale), bukan Unicode.
+
+Dalam R, tersedia paket-paket untuk menangani Unicode. Di EMT, sebuah string dapat berupa string Unicode. String Unicode dapat dikonversi ke penyandian lokal, dan sebaliknya. Selain itu, \texttt{u"..."} dapat memuat entitas HTML.
+
+\begin{lstlisting}
+>u"&#169; Ren&eacut; Grothmann"
+% © René Grothmann
+\end{lstlisting}
+
+Penggabungan string dilakukan dengan menggunakan ``+'' atau ``$|$''. Penggabungan ini dapat menyertakan angka, yang akan ditampilkan sesuai format saat ini.
+
+\begin{lstlisting}
+>"pi = "+pi
+% pi = 3.14159265359
+\end{lstlisting}
+
+\subsection{Pengindeksan}
+
+Dalam banyak kasus, cara kerjanya akan sama seperti di R.
+
+Namun, EMT akan menafsirkan indeks negatif sebagai posisi yang dihitung dari bagian belakang vektor, sedangkan di R, \texttt{x[n]} ditafsirkan sebagai \texttt{x} tanpa elemen ke-$n$.
+
+\begin{lstlisting}
+>x, x[1:3], x[-2]
+% [10.4, 5.6, 3.1, 6.4, 21.7]
+% [10.4, 5.6, 3.1]
+% 6.4
+\end{lstlisting}
+
+Perilaku seperti di R dapat dicapai dalam EMT dengan menggunakan \texttt{drop()}.
+
+\begin{lstlisting}
+>drop(x,2)
+% [10.4, 3.1, 6.4, 21.7]
+\end{lstlisting}
+
+Dalam EMT, vektor logika tidak diperlakukan secara berbeda saat digunakan sebagai indeks, berbeda dengan di R. Di EMT, Anda perlu mengekstrak elemen-elemen yang bukan nol terlebih dahulu.
+
+\begin{lstlisting}
+>x, x>5, x[nonzeros(x>5)]
+% [10.4, 5.6, 3.1, 6.4, 21.7]
+% [1, 1, 0, 1, 1]
+% [10.4, 5.6, 6.4, 21.7]
+\end{lstlisting}
+
+Sama seperti di R, vektor indeks dapat memuat pengulangan.
+
+\begin{lstlisting}
+>x[[1,2,2,1]]
+% [10.4, 5.6, 5.6, 10.4]
+\end{lstlisting}
+
+Namun, pemberian nama untuk indeks tidak dimungkinkan dalam EMT. Bagi sebuah paket statistik, hal ini sering kali diperlukan untuk mempermudah akses ke elemen-elemen vektor.
+
+Untuk meniru perilaku tersebut, kita dapat mendefinisikan suatu fungsi seperti berikut ini.
+
+\begin{lstlisting}
+>function sel (v,i,s) := v[indexof(s,i)]; ...
+s=["first","second","third","fourth"]; sel(x,["first","third"],s)
+% [10.4, 3.1]
+\end{lstlisting}
+
+\subsection{Tipe Data}
+
+EMT memiliki lebih banyak tipe data tetap dibandingkan R. Di R, terdapat vektor yang dapat bertambah ukurannya (dinamis). Anda bisa membuat vektor numerik kosong $v$ lalu memberikan nilai pada elemen $v[17]$. Hal ini tidak dimungkinkan dalam EMT. Cara berikut ini agak kurang efisien.
+
+\begin{lstlisting}
+>v=[]; for i=1 to 10000; v=v|i; end;
+\end{lstlisting}
+
+EMT kini akan menyusun sebuah vektor dengan menambahkan $v$ dan $i$ ke dalam stack, lalu menyalin vektor tersebut kembali ke variabel global $v$.
+
+Cara yang lebih efisien adalah dengan mendefinisikan vektor tersebut terlebih dahulu.
+
+\begin{lstlisting}
+>v=zeros(10000); for i=1 to 10000; v[i]=i; end;
+\end{lstlisting}
+
+Untuk mengubah tipe data di EMT, Anda dapat menggunakan fungsi seperti \texttt{complex()}.
+
+\begin{lstlisting}
+>complex(1:4)
+% [1+0i, 2+0i, 3+0i, 4+0i]
+\end{lstlisting}
+
+\subsection{Faktor, Tabel, dan Array}
+
+Untuk EMT, kita menambahkan indeks yang telah dihitung sebelumnya.
+
+\begin{lstlisting}
+>function makef (t) ... ## Factor data
+## Returns a collection with data t, unique data, indices. ## See: tapply
+u=sort(unique(t));
+return {{t,u,indexofsorted(u,t)}}; endfunction
+>statef=makef(austates);
+\end{lstlisting}
+
+Kini, elemen ketiga dari koleksi tersebut akan berisi indeks-indeks.
+
+\begin{lstlisting}
+>statef[3]
+% [6, 5, 4, 2, 2, 3, 8, 8, 4, 7, 2, 7, 4, 4, 5, 6, 5, 3, 8, 7, 4, 2, 2, 8, 5, 1, 2, 7, 7, 1]
+\end{lstlisting}
+
+Kini kita dapat meniru \texttt{tapply()} dengan cara berikut. Fungsi ini akan mengembalikan tabel berupa kumpulan data tabel dan judul kolom.
+
+\begin{lstlisting}
+>function tapply (t:vector,tf,f$:call) ... ## Makes a table of data and factors
+## tf : output of makef() ## See: makef
+uf=tf[2]; f=tf[3]; x=zeros(length(uf)); for i=1 to length(uf);
+ind=nonzeros(f==i);
+if length(ind)==0 then x[i]=NAN; else x[i]=f$(t[ind]);
+endif; end;
+return {{x,uf}}; endfunction
+\end{lstlisting}
+
+Kami tidak banyak menambahkan pemeriksaan tipe di sini. Satu-satunya tindakan pencegahan berkaitan dengan kategori (faktor) yang tidak memiliki data. Namun, sebaiknya periksa apakah panjang $t$ sudah tepat dan apakah koleksi $tf$ sudah benar.
+
+Tabel ini dapat dicetak sebagai tabel menggunakan \texttt{writetable()}.
+
+\begin{lstlisting}
+>writetable(tapply(incomes,statef,"mean"),wc=7)
+\end{lstlisting}
+
+\textbf{Array:} EMT hanya memiliki array dua dimensi. Tipe data ini disebut sebagai matriks. Meskipun demikian, fungsi untuk dimensi yang lebih tinggi --- atau pustaka C untuk keperluan tersebut --- dapat dibuat dengan mudah.
+
+R mendukung lebih dari dua dimensi. Dalam R, array merupakan vektor yang dilengkapi dengan kolom dimensi.
+
+Di EMT, vektor adalah matriks yang terdiri dari satu baris. Vektor tersebut dapat diubah menjadi matriks menggunakan fungsi \texttt{redim()}.
+
+\begin{lstlisting}
+>shortformat; X=redim(1:20,4,5)
+\end{lstlisting}
+
+Ekstraksi baris dan kolom, atau submatriks, sangat mirip dengan yang ada di R.
+
+Akan tetapi, di R, kita dapat menetapkan suatu nilai pada daftar indeks tertentu dari sebuah vektor. Hal yang sama di EMT hanya dapat dilakukan dengan menggunakan perulangan (loop).
+
+\begin{lstlisting}
+>function setmatrixvalue (M, i, j, v) ...
+loop 1 to max(length(i),length(j),length(v))
+M[i{#},j{#}] = v{#};
+end; endfunction
+\end{lstlisting}
+
+Kami menunjukkan hal ini untuk memperlihatkan bahwa matriks diteruskan melalui referensi (passed by reference) di dalam EMT. Jika Anda tidak ingin mengubah matriks asli $M$, Anda perlu menyalinnya di dalam fungsi tersebut.
+
+\begin{lstlisting}
+>setmatrixvalue(X,1:3,3:-1:1,0); X,
+\end{lstlisting}
+
+Dalam EMT, perkalian luar (outer product) hanya dapat dilakukan antarvektor. Hal ini terjadi secara otomatis karena penggunaan bahasa matriks. Salah satu vektor harus berupa vektor kolom, sedangkan vektor lainnya harus berupa vektor baris.
+
+Dalam dokumen PDF pengantar untuk R, terdapat sebuah contoh yang menghitung distribusi dari $ab-cd$, dengan $a$, $b$, $c$, dan $d$ dipilih secara acak dari rentang 0 hingga $n$. Solusi dalam R adalah dengan membentuk matriks berdimensi 4, lalu menerapkan fungsi \texttt{table()} pada matriks tersebut.
+
+Tentu saja, hal ini bisa dicapai dengan menggunakan perulangan (loop). Namun, perulangan tidak efisien, baik dalam EMT maupun R. Dalam EMT, kita bisa menulis perulangan tersebut dalam bahasa C, yang akan menjadi solusi tercepat.
+
+Akan tetapi, kita ingin meniru cara kerja R. Untuk itu, kita perlu meratakan (flatten) hasil perkalian $ab$ dan menyusunnya ke dalam sebuah matriks yang merepresentasikan $ab-cd$.
+
+\begin{lstlisting}
+>a=0:6; b=a'; p=flatten(a*b); q=flatten(p-p'); ...
+u=sort(unique(q)); f=getmultiplicities(u,q); ... statplot(u,f,"h"):
+\end{lstlisting}
+
+Selain multiplisitas eksak, EMT dapat menghitung frekuensi dalam vektor.
+
+\begin{lstlisting}
+>getfrequencies(q,-50:10:50)
+% [0, 23, 132, 316, 602, 801, 333, 141, 53, 0]
+\end{lstlisting}
+
+Cara termudah untuk memplot ini sebagai suatu distribusi adalah sebagai berikut.
+
+\begin{lstlisting}
+>plot2d(q,distribution=11):
+\end{lstlisting}
+
+Namun, kita juga bisa menghitung jumlahnya terlebih dahulu untuk interval-interval tertentu. Tentu saja, proses ini secara internal menggunakan fungsi \texttt{getfrequencies()}.
+
+Karena fungsi \texttt{histo()} menghasilkan frekuensi, kita perlu melakukan penskalaan agar integral di bawah grafik batang tersebut bernilai 1.
+
+\begin{lstlisting}
+>{x,y}=histo(q,v=-55:10:55); y=y/sum(y)/differences(x); ... plot2d(x,y,>bar,style="/"):
+\end{lstlisting}
+
+\subsection{Daftar (Collection)}
+
+EMT memiliki dua jenis daftar. Salah satunya adalah daftar global yang bersifat dapat diubah (mutable), sedangkan jenis lainnya adalah tipe daftar yang bersifat tidak dapat diubah (immutable). Dalam konteks ini, kita tidak akan membahas daftar global.
+
+Tipe daftar yang tidak dapat diubah ini disebut sebagai \textit{collection} (koleksi) dalam EMT. Koleksi ini berperan layaknya sebuah struktur (structure) dalam bahasa C, namun elemen-elemen di dalamnya hanya diberi nomor, bukan nama.
+
+\begin{lstlisting}
+>L={{"Fred","Flintstone",40,[1990,1992]}}
+% Fred Flintstone 40
+% [1990, 1992]
+\end{lstlisting}
+
+Saat ini elemen-elemen tersebut tidak memiliki nama, meskipun nama dapat ditetapkan untuk tujuan khusus. Elemen-elemen ini diakses menggunakan angka.
+
+\begin{lstlisting}
+>(L[4])[2]
+% 1992
+\end{lstlisting}
+
+Terakhir, kita memplot jumlah kemunculan setiap jarak dan membandingkannya dengan nilai yang diharapkan.
+
+\begin{lstlisting}
+>a:=0.05; d:=differences(nonzeros(r<a));
+>m=getmultiplicities(1:100,d); plot2d(m); ...
+plot2d("n*(1-a)^(x-1)*a^2",color=red,>add):
+>remvalue n;
+\end{lstlisting}
+
+% ================= 5. INPUT DAN OUTPUT BERKAS =================
+\section{Input dan Output Berkas (Membaca dan Menulis Data)}
+
+Sering kali Anda perlu mengimpor matriks data dari sumber lain ke dalam EMT. Tutorial ini menjelaskan berbagai cara untuk melakukannya. Fungsi sederhana yang dapat digunakan adalah \texttt{writematrix()} dan \texttt{readmatrix()}.
+
+Mari kita peragakan cara membaca dan menulis vektor bilangan riil ke dalam sebuah berkas.
+
+\begin{lstlisting}
+>a=random(1,100); mean(a), dev(a),
+% 0.49815
+% 0.28037
+\end{lstlisting}
+
+Untuk menulis data ke dalam sebuah berkas, kita menggunakan fungsi \texttt{writematrix()}.
+
+Karena materi pengantar ini kemungkinan besar berada di direktori yang tidak memberikan hak akses tulis kepada pengguna, kita akan menulis data tersebut ke direktori utama (home directory) pengguna. Untuk buku catatan (notebook) milik Anda sendiri, langkah ini tidak diperlukan karena berkas data akan ditulis ke dalam direktori yang sama.
+
+\begin{lstlisting}
+>filename="test.dat";
+\end{lstlisting}
+
+Sekarang kita menulis vektor kolom $a'$ ke dalam berkas tersebut. Hal ini menghasilkan satu angka pada setiap baris di dalam berkas tersebut.
+
+\begin{lstlisting}
+>writematrix(a',filename);
+\end{lstlisting}
+
+Untuk membaca data, kita menggunakan \texttt{readmatrix()}.
+
+\begin{lstlisting}
+>a=readmatrix(filename)';
+\end{lstlisting}
+
+Dan hapus berkas tersebut.
+
+\begin{lstlisting}
+>fileremove(filename);
+>mean(a), dev(a),
+% 0.49815
+% 0.28037
+\end{lstlisting}
+
+Fungsi \texttt{writematrix()} atau \texttt{writetable()} dapat dikonfigurasi untuk bahasa lain.
+
+Sebagai contoh, jika Anda menggunakan sistem bahasa Indonesia (di mana tanda desimal berupa koma), maka file CSV yang diperlukan oleh Excel Anda harus menggunakan koma sebagai pemisah desimal dan titik koma (semicolon) sebagai pemisah antar-nilai (sebagai catatan, format standar CSV biasanya menggunakan koma sebagai pemisah antar-nilai). File bernama ``test.csv'' akan muncul di folder Anda saat ini.
+
+\begin{lstlisting}
+>filename="test.csv"; ... writematrix(random(5,3),file=filename,separator=",");
+\end{lstlisting}
+
+Sekarang Anda dapat membuka file ini secara langsung menggunakan Excel versi bahasa Indonesia.
+
+\begin{lstlisting}
+>fileremove(filename);
+\end{lstlisting}
+
+Terkadang kita memiliki string yang berisi token seperti berikut ini.
+
+\begin{lstlisting}
+>s1:="f m m f m m m f f f m m f"; ... s2:="f f f m m f f";
+\end{lstlisting}
+
+Untuk melakukan tokenisasi ini, kita mendefinisikan sebuah vektor token.
+
+\begin{lstlisting}
+>tok:=["f","m"]
+% f m
+\end{lstlisting}
+
+Kemudian, kita dapat menghitung berapa kali setiap token muncul dalam string tersebut, lalu memasukkan hasilnya ke dalam sebuah tabel.
+
+\begin{lstlisting}
+>M:=getmultiplicities(tok,strtokens(s1))_ ... getmultiplicities(tok,strtokens(s2));
+\end{lstlisting}
+
+Buatlah tabel dengan tajuk-tajuk token.
+
+\begin{lstlisting}
+>writetable(M,labc=tok,labr=1:2,wc=8)
+\end{lstlisting}
+
+Untuk data statis, EMT dapat membaca dan menulis tabel.
+
+\begin{lstlisting}
+>file="test.dat"; open(file,"w"); ...
+writeln("A,B,C"); writematrix(random(3,3)); ... close();
+\end{lstlisting}
+
+Berkas tersebut tampak seperti ini.
+
+\begin{lstlisting}
+>printfile(file)
+% A,B,C 0.7003664386138074,0.1875530821001213,0.3262339279660414
+% 0.5926249243193858,0.1522927283984059,0.368140583062521
+% 0.8065535209872989,0.7265910840408142,0.7332619844597152
+\end{lstlisting}
+
+Dalam bentuknya yang paling sederhana, fungsi \texttt{readtable()} dapat membaca data ini dan mengembalikan kumpulan nilai serta baris-baris judul.
+
+\begin{lstlisting}
+>L=readtable(file,>list);
+\end{lstlisting}
+
+Koleksi ini dapat dicetak ke dalam buku catatan atau ke sebuah berkas menggunakan \texttt{writetable()}.
+
+\begin{lstlisting}
+>writetable(L,wc=10,dc=5)
+\end{lstlisting}
+
+Matriks nilai merupakan elemen pertama dari $L$. Perlu dicatat bahwa \texttt{mean()} dalam EMT menghitung nilai rata-rata dari baris-baris suatu matriks.
+
+\begin{lstlisting}
+>mean(L[1])
+% 0.40472
+% 0.37102
+% 0.75547
+\end{lstlisting}
+
+\subsection{Berkas CSV}
+
+Pertama, mari kita tulis sebuah matriks ke dalam suatu berkas. Untuk keluarannya, kita membuat sebuah berkas di direktori kerja saat ini.
+
+\begin{lstlisting}
+>file="test.csv"; ... M=random(3,3); writematrix(M,file);
+\end{lstlisting}
+
+Berikut adalah isi dari berkas ini.
+
+\begin{lstlisting}
+>printfile(file)
+% 0.8221197733097619,0.821531098722547,0.7771240608094004
+% 0.8482947121863489,0.3237767724883862,0.6501422353377985
+% 0.1482301827518109,0.3297459716109594,0.6261901074210923
+\end{lstlisting}
+
+File CSV ini dapat dibuka di Excel pada sistem berbahasa Inggris dengan cara mengeklik ganda. Jika Anda menerima file semacam ini pada sistem berbahasa Jerman, Anda perlu mengimpor datanya ke dalam Excel dengan memperhatikan penggunaan titik sebagai pemisah desimal.
+
+Namun, titik desimal juga merupakan format standar untuk EMT. Anda dapat membaca matriks tersebut dengan \texttt{readmatrix()}.
+
+\begin{lstlisting}
+>a=readmatrix(filename)';
+>mean(a), dev(a),
+% 0.49815
+% 0.28037
+>mean(readmatrix(file)')
+% 0.50303
+\end{lstlisting}
+
+\subsection{Menggunakan Tabel}
+
+Tabel dapat digunakan untuk membaca atau menulis data numerik. Sebagai contoh, kita menulis tabel yang dilengkapi dengan judul baris dan kolom ke dalam sebuah berkas.
+
+\begin{lstlisting}
+>file="test.tab"; M=random(3,3); ...
+open(file,"w"); ... writetable(M,separator=",",labc=["one","two","three"]); ... close(); ...
+printfile(file)
+% one,two,three
+\end{lstlisting}
+
+Ini dapat diimpor ke dalam Excel.
+
+Untuk membaca file tersebut di EMT, kita menggunakan \texttt{readtable()}.
+
+\begin{lstlisting}
+>{M,headings}=readtable(file,>clabs); ... writetable(M,labc=headings)
+\end{lstlisting}
+
+\subsection{Menganalisis Baris}
+
+Anda bahkan bisa mengevaluasi setiap baris secara manual. Misalkan kita memiliki baris dengan format seperti berikut.
+
+\begin{lstlisting}
+>line="2020-11-03,Tue,1'114.05"
+% 2020-11-03,Tue,1'114.05
+\end{lstlisting}
+
+Pertama, kita bisa melakukan tokenisasi pada baris tersebut.
+
+\begin{lstlisting}
+>vt=strtokens(line)
+% 2020-11-03
+% Tue 1'114.05
+\end{lstlisting}
+
+Kemudian kita dapat mengevaluasi setiap elemen dari baris tersebut menggunakan evaluasi yang tepat.
+
+\begin{lstlisting}
+>day(vt[1]), ... indexof(["mon","tue","wed","thu","fri","sat","sun"],tolower(vt[2])), ... strrepl(vt[3],"'","")()
+% 7.3816e+05
+% 2
+% 1114
+\end{lstlisting}
+
+Dengan menggunakan ekspresi reguler (regular expression), kita dapat mengekstrak hampir semua informasi dari suatu baris data.
+
+Misalkan kita memiliki baris berikut dari sebuah dokumen HTML.
+
+\begin{lstlisting}
+>line="<tr><td>1145.45</td><td>5.6</td><td>-4.5</td><tr>"
+% <tr><td>1145.45</td><td>5.6</td><td>-4.5</td><tr>
+\end{lstlisting}
+
+Untuk mengekstrak ini, kita menggunakan ekspresi reguler (regular expression) yang mencari:
+\begin{itemize}[leftmargin=1.2cm, itemsep=0pt]
+  \item kurung penutup $>$,
+  \item rangkaian karakter apa pun yang tidak memuat kurung, dengan sub-pencocokan ``(...)'',
+  \item kurung pembuka dan kurung penutup menggunakan solusi terpendek,
+  \item sekali lagi, rangkaian karakter apa pun yang tidak memuat kurung,
+  \item serta kurung pembuka $<$.
+\end{itemize}
+
+Ekspresi reguler memang agak sulit dipelajari, tetapi sangat ampuh.
+
+\begin{lstlisting}
+>{pos,s,vt}=strxfind(line,">([^<>]+)<.+?>([^<>]+)<");
+\end{lstlisting}
+
+Hasilnya adalah posisi kecocokan, untaian teks yang cocok, serta vektor untaian teks untuk kecocokan bagian (sub-match).
+
+\begin{lstlisting}
+>for k=1:length(vt); vt[k](), end;
+% 1145.5
+% 5.6
+\end{lstlisting}
+
+Berikut adalah sebuah fungsi yang membaca semua item numerik di antara \texttt{<td>} dan \texttt{</td>}.
+
+\begin{lstlisting}
+>function readtd (line) ... v=[]; cp=0;
+repeat
+{pos,s,vt}=strxfind(line,"<td.*?>(.+?)</td>",cp); until pos==0;
+if length(vt)>0 then v=v|vt[1]; endif; cp=pos+strlen(s);
+end; return v;
+endfunction
+>readtd(line+"<td>non-numerical</td>")
+% 1145.45
+% 5.6
+% -4.5
+% non-numerical
+\end{lstlisting}
+
+\subsection{Membaca dari Web}
+
+Situs web atau berkas dengan URL tertentu dapat dibuka di EMT dan dibaca baris demi baris.
+
+Dalam contoh ini, kita membaca versi terkini dari situs EMT. Kita menggunakan ekspresi reguler (regular expression) untuk mencari teks ``Version ...'' di dalam sebuah judul.
+
+\begin{lstlisting}
+>function readversion () ...
+urlopen("http://www.euler-math-toolbox.de/Programs/Changes.html"); repeat
+until urleof(); s=urlgetline(); k=strfind(s,"Version ",1);
+if k>0 then substring(s,k,strfind(s,"<",k)-1), break; endif; end;
+urlclose(); endfunction
+>readversion
+% Version 2024-01-12
+\end{lstlisting}
+
+\subsection{Input dan Output Variabel}
+
+Anda dapat menulis variabel dalam bentuk definisi Euler ke dalam sebuah berkas atau ke baris perintah.
+
+\begin{lstlisting}
+>writevar(pi,"mypi");
+% mypi = 3.141592653589793;
+\end{lstlisting}
+
+Untuk keperluan pengujian, kami membuat berkas Euler di direktori kerja EMT.
+
+\begin{lstlisting}
+>file="test.e"; ... writevar(random(2,2),"M",file); ... printfile(file,3)
+% M = [ ..
+% 0.5991820585590205, 0.7960280262224293;
+% 0.5167243983231363, 0.2996684599070898];
+\end{lstlisting}
+
+Sekarang kita dapat memuat berkas tersebut. Berkas ini akan mendefinisikan matriks $M$.
+
+\begin{lstlisting}
+>load(file); show M,
+% M =
+% 0.59918  0.79603
+% 0.51672  0.29967
+\end{lstlisting}
+
+Omong-omong, jika \texttt{writevar()} digunakan pada suatu variabel, fungsi tersebut akan mencetak definisi variabel beserta nama variabel tersebut.
+
+\begin{lstlisting}
+>writevar(M); writevar(inch$)
+% M = [ ..
+% 0.5991820585590205, 0.7960280262224293;
+% 0.5167243983231363, 0.2996684599070898];
+% inch$ = 0.0254;
+\end{lstlisting}
+
+Kita juga dapat membuka berkas baru atau menambahkan data ke berkas yang sudah ada. Dalam contoh ini, kita menambahkan data ke berkas yang telah dibuat sebelumnya.
+
+\begin{lstlisting}
+>open(file,"a"); ...
+writevar(random(2,2),"M1"); ...
+writevar(random(3,1),"M2"); ... close();
+>load(file); show M1; show M2;
+% M1 =
+% 0.30287  0.15372
+% 0.7504   0.75401
+% M2 =
+% 0.27213
+% 0.053211
+% 0.70249
+\end{lstlisting}
+
+Untuk menghapus berkas apa pun, gunakan \texttt{fileremove()}.
+
+\begin{lstlisting}
+>fileremove(file);
+\end{lstlisting}
+
+Vektor baris di dalam sebuah berkas tidak memerlukan koma jika setiap angka diletakkan pada baris baru. Mari kita buat berkas semacam itu dengan menuliskan setiap baris satu per satu menggunakan \texttt{writeln()}.
+
+\begin{lstlisting}
+>open(file,"w"); writeln("M = ["); ...
+for i=1 to 5; writeln(""+random()); end; ...
+writeln("];"); close(); ... printfile(file)
+% M = [ 0.344851384551
+% 0.0807510017715
+% 0.876519562911
+% 0.754157709472
+% 0.688392638934
+% ];
+>load(file); M
+% [0.34485, 0.080751, 0.87652, 0.75416, 0.68839]
+\end{lstlisting}
+
+% ================= 6. CONTOH SOAL =================
+\clearpage
+\section*{Contoh Soal dan Penyelesaiannya}
+
+\subsection*{Soal 1}
+
+Seorang dosen melakukan evaluasi terhadap hasil ujian 10 mahasiswa pada mata kuliah Statistika. Nilai yang diperoleh adalah:
+\[ 65,\ 70,\ 72,\ 75,\ 78,\ 80,\ 82,\ 85,\ 88,\ 90. \]
+
+Berdasarkan data tersebut, tentukan:
+\begin{enumerate}[label=\arabic*.]
+  \item Nilai rata-rata ujian mahasiswa.
+  \item Simpangan baku nilai ujian.
+  \item Gambarkan distribusi nilai menggunakan diagram boxplot.
+  \item Berikan kesimpulan berdasarkan hasil analisis.
+\end{enumerate}
+
+\begin{lstlisting}
+>N=[65,70,72,75,78,80,82,85,88,90];
+>mean(N), dev(N),
+% 78.5
+% 8.0863
+>aspect(1.75); boxplot(N):
+\end{lstlisting}
+
+Berdasarkan hasil perhitungan menggunakan Euler Math Toolbox (EMT), diperoleh: Rata-rata nilai ujian sebesar 78,5. Simpangan baku sebesar 8,0863.
+
+Nilai rata-rata 78,5 menunjukkan bahwa secara keseluruhan mahasiswa memperoleh nilai yang cukup baik.
+
+Simpangan baku sebesar 8,0863 menunjukkan bahwa nilai mahasiswa memiliki variasi atau penyebaran sekitar 8 poin dari rata-ratanya.
+
+Diagram boxplot dapat digunakan untuk melihat penyebaran nilai mahasiswa, posisi median, serta kemungkinan adanya nilai pencilan (outlier).
+
+\textbf{Kesimpulan:} Berdasarkan analisis statistika deskriptif, diperoleh rata-rata nilai ujian sebesar 78,5 dengan simpangan baku 8,0863. Hal ini menunjukkan bahwa nilai mahasiswa memiliki tingkat penyebaran yang relatif sedang. Penggunaan EMT mempermudah proses perhitungan dan penyajian data dalam bentuk grafik.
+
+\subsection*{Soal 2}
+
+Seorang peneliti ingin mengetahui hubungan antara lama waktu belajar mahasiswa dengan nilai ujian Statistika yang diperoleh.
+
+Diperoleh data dari 8 mahasiswa sebagai berikut:
+
+\begin{table}[h]
+\centering
+\begin{tabular}{c|c|c}
+\toprule
+\textbf{Mahasiswa} & \textbf{Jam belajar (X)} & \textbf{Nilai ujian (Y)} \\
+\midrule
+1 & 1 & 50 \\
+2 & 2 & 55 \\
+3 & 3 & 60 \\
+4 & 4 & 65 \\
+5 & 5 & 70 \\
+6 & 6 & 72 \\
+7 & 7 & 80 \\
+8 & 8 & 85 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Tentukan:
+\begin{enumerate}[label=\arabic*.]
+  \item Persamaan regresi linear.
+  \item Gambarkan hubungan antara jam belajar dan nilai ujian.
+  \item Jelaskan hubungan kedua variabel tersebut.
+\end{enumerate}
+
+\begin{lstlisting}
+>x=[1,2,3,4,5,6,7,8];
+>y=[50,55,60,65,70,72,80,85];
+>p=polyfit(x,y,1);
+>p
+% [45.107, 4.8929]
+>plot2d(x,y,>points,style=".."):
+>plot2d("evalpoly(x,p)",1,8,>add,color=blue,style="--"):
+\end{lstlisting}
+
+Persamaan regresi linear:
+\begin{equation*}
+\hat{Y} = 45.107 + 4.8929 X
+\end{equation*}
+
+Artinya, setiap penambahan satu jam waktu belajar diperkirakan meningkatkan nilai ujian sebesar 4,89 poin berdasarkan model linear tersebut.
+
+Grafik scatter plot menunjukkan pola titik yang cenderung naik dari kiri bawah ke kanan atas. Hal ini menunjukkan adanya hubungan positif antara lama waktu belajar dengan nilai ujian.
+
+\textbf{Kesimpulan:} Berdasarkan analisis regresi linear menggunakan EMT, terdapat kecenderungan hubungan positif antara lama waktu belajar dengan nilai ujian mahasiswa. Semakin lama waktu belajar, nilai ujian cenderung semakin tinggi. Namun, hubungan ini tidak berarti bahwa lama belajar merupakan satu-satunya faktor yang menentukan nilai ujian.
+
+\end{document}

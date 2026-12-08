@@ -1,0 +1,282 @@
+\documentclass[12pt, a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[indonesian]{babel}
+\usepackage{amsmath, amssymb}
+\usepackage{geometry}
+\usepackage{listings}
+\usepackage{xcolor}
+\usepackage{hyperref}
+
+\geometry{margin=2.5cm}
+
+% Konfigurasi blok kode EMT
+\lstdefinestyle{emtstyle}{
+    backgroundcolor=\color{gray!10},
+    basicstyle=\ttfamily\small,
+    breaklines=true,
+    frame=single,
+    keywordstyle=\color{blue},
+    commentstyle=\color{green!50!black},
+    morecomment=[l]{//},
+    literate={°}{{\textdegree}}1
+}
+
+\title{\textbf{Pendahuluan dan Pengenalan Cara Kerja Euler Math Toolbox (EMT)}}
+\author{Panduan Praktikum Matematika}
+\date{}
+
+\begin{document}
+
+\maketitle
+
+\section{Pendahuluan}
+Selamat datang! Ini adalah pengantar pertama ke \textbf{Euler Math Toolbox} (disingkat EMT atau Euler). EMT adalah sistem terintegrasi yang merupakan perpaduan kernel numerik Euler dan program komputer aljabar Maxima.
+
+Bagian numerik, GUI, dan komunikasi dengan Maxima telah dikembangkan oleh R. Grothmann, seorang profesor matematika di Universitas Eichstätt, Jerman. Banyak algoritma numerik dan pustaka software \textit{open source} yang digunakan di dalamnya.
+
+Maxima adalah program \textit{open source} yang matang dan sangat kaya untuk perhitungan simbolik dan aritmatika tak terbatas. Software ini dikelola oleh sekelompok pengembang di internet. Beberapa program lain (\LaTeX, Povray, Tiny C Compiler, Python) dapat digunakan di Euler untuk memungkinkan perhitungan yang lebih cepat maupun tampilan atau grafik yang lebih baik.
+
+Berkas notebook EMT memiliki ekstensi \texttt{.en}. Notebook aslinya bawaan EMT (dalam bahasa Inggris) dapat dibuka melalui menu \texttt{File -> Open Tutorials and Example -> 00 First Steps.en}.
+
+\section{Tujuan Penggunaan Euler Math Toolbox}
+Euler Math Toolbox (EMT) merupakan perangkat lunak matematika yang dapat digunakan untuk membantu menyelesaikan berbagai permasalahan matematika, baik secara numerik maupun simbolik. Selain melakukan perhitungan, EMT juga dapat digunakan untuk mengolah matriks, menyelesaikan persamaan, melakukan analisis statistika, serta membuat visualisasi matematika.
+
+Melalui kegiatan praktikum ini, pengguna diharapkan mampu:
+\begin{enumerate}
+    \item Menggunakan perintah dasar EMT untuk melakukan perhitungan matematika.
+    \item Menggunakan variabel dan fungsi matematika dalam menyelesaikan permasalahan.
+    \item Melakukan operasi pada matriks dan vektor.
+    \item Menggunakan Maxima untuk menyelesaikan perhitungan simbolik.
+    \item Menyelesaikan persamaan matematika dan melakukan faktorisasi.
+    \item Memahami penerapan EMT dalam berbagai permasalahan matematika.
+\end{enumerate}
+
+\subsection{Tata Letak dan Pintasan Keyboard}
+Panduan ini ditulis dalam bentuk notebook Euler yang berisi teks deskriptif, baris perintah, tampilan hasil perintah (numerik, ekspresi matematika, atau plot), serta gambar.
+\begin{itemize}
+    \item \texttt{[F11]}: Menampilkan jendela grafik di layar desktop atau kembali ke tata letak favorit.
+    \item \texttt{[Ctrl]+[G]}: Menyembunyikan jendela grafik.
+    \item \texttt{[TAB]}: Beralih antara jendela grafik dan teks.
+    \item \texttt{[F5]} atau klik kanan teks (atau \texttt{Edit -> Edit Comment}): Mengedit komentar (teks berwarna hijau).
+    \item \texttt{[Shift]+[Ctrl]+[Enter]}: Menyisipkan baris perintah baru (ditandai dengan \texttt{>} dan berwarna merah).
+\end{itemize}
+
+\section{Komentar (Teks Uraian)}
+Komentar atau teks penjelasan dapat berisi beberapa sintaks \textit{markup} sebagai berikut:
+\begin{lstlisting}[style=emtstyle]
+* Judul
+** Sub-Judul
+latex: F (x) = \int_a^x f (t) \, dt
+mathjax: \frac{x^2-1}{x-1} = x + 1
+maxima: 'integrate(x^3,x) = integrate(x^3,x) + C
+http://www.euler-math-toolbox.de
+See: http://www.google.de | Google
+image: hati.png
+---
+\end{lstlisting}
+\textit{Catatan: Gambar diambil dari folder \texttt{images} di tempat file notebook berada dan tidak dapat dibaca dari Web. Paragraf terdiri atas satu baris panjang di editor dan dipisahkan dengan baris kosong.}
+
+\section{Baris Perintah dan Operasi Aritmetika}
+EMT berorientasi pada baris perintah. Setiap perintah harus diakhiri dengan koma (\texttt{,}) untuk mencetak hasil, atau titik koma (\texttt{;}) untuk menyembunyikan hasil. Setelah perintah terakhir, koma diasumsikan otomatis.
+
+\begin{lstlisting}[style=emtstyle]
+// baris perintah diawali dengan >, komentar diawali dengan //
+>r=1.25; pi*r^2, 2*pi*r
+4.90873852123
+7.85398163397
+\end{lstlisting}
+
+\subsection{Latihan Operasi Aritmetika dan Perhitungan Matematika}
+\begin{itemize}
+    \item \textbf{Contoh 1 (Operasi aritmetika dasar):}
+    \begin{lstlisting}[style=emtstyle]
+>12+8, 25-10, 6*7, 100/4
+    \end{lstlisting}
+    \item \textbf{Contoh 2 (Operasi perpangkatan dan akar):}
+    \begin{lstlisting}[style=emtstyle]
+>2^5, sqrt(144), 3^3+sqrt(81)
+    \end{lstlisting}
+    \item \textbf{Contoh 3 (Luas dan keliling lingkaran dengan $r = 7\text{ cm}$):}
+    \begin{lstlisting}[style=emtstyle]
+>r=7;
+>pi*r^2
+>2*pi*r
+    \end{lstlisting}
+\end{itemize}
+
+\subsection{Aturan Penulisan Sintaks Perintah EMT}
+\begin{itemize}
+    \item Gunakan titik desimal (\texttt{.}), bukan koma desimal untuk bilangan.
+    \item Gunakan \texttt{*} untuk perkalian dan \texttt{\^{}} untuk eksponen (pangkat). Urutan prioritas: \texttt{\^{}} lebih kuat daripada \texttt{*} dan \texttt{/}, yang lebih kuat daripada \texttt{+} dan \texttt{-}.
+    \item Menyimpan nilai ke variabel dapat menggunakan \texttt{=} atau \texttt{:=}.
+    \item Komentar dalam baris perintah diawali dengan dua garis miring (\texttt{//}).
+    \item Fungsi trigonometri bekerja dengan radian; derajat dapat diubah dengan simbol \texttt{°} (tekan \texttt{[F7]}) atau fungsi \texttt{deg()}.
+    \item Simbol \texttt{\%} digunakan untuk merujuk hasil perhitungan sebelumnya dalam baris perintah yang sama.
+    \item Daftar lengkap fungsi dapat dilihat pada menu \texttt{Help -> Reference}.
+\end{itemize}
+
+\begin{lstlisting}[style=emtstyle]
+>r := 1.25 // Komentar: Menggunakan := sebagai ganti =
+1.25
+
+>sin(45°), cos(pi), log(sqrt(E))
+0.707106781187
+-1
+0.5
+
+>(sqrt(5)+1)/2, %^2-%+1 // Memeriksa solusi x^2-x+1=0
+1.61803398875
+2
+\end{lstlisting}
+
+\section{Satuan}
+EMT dapat mengubah unit satuan menjadi sistem Standar Internasional (SI) dengan menambahkan nama satuan (diakhiri tanda dolar \texttt{\$}, opsional jika \textit{easyunits} aktif) di belakang angka, serta menggunakan operator konversi \texttt{->}.
+
+\begin{lstlisting}[style=emtstyle]
+>1miles // 1 mil = 1609,344 m
+1609.344
+
+>4km -> miles, 4inch -> " mm"
+2.48548476895
+101.6 mm
+\end{lstlisting}
+
+\section{Format Tampilan Nilai}
+Akurasi internal untuk nilai bilangan di EMT adalah standar IEEE ($\pm 16$ digit desimal). Format tampilan dapat diatur secara satuan menggunakan \texttt{longest}, \texttt{long}, \texttt{short}, \texttt{shortest}, atau \texttt{fraction}, maupun secara global menggunakan \texttt{longestformat} dan dikembalikan dengan \texttt{defformat} atau \texttt{reset}.
+
+\begin{lstlisting}[style=emtstyle]
+>pi
+3.14159265359
+>longest pi
+3.141592653589793
+>short pi
+3.1416
+>shortest pi
+3.1
+>fraction pi
+312689/99532
+
+>short 1200*1.03^10, long E, longest pi
+1612.7
+2.71828182846
+3.141592653589793
+
+>longestformat; pi, defformat; pi
+3.141592653589793
+3.14159265359
+
+>1/7+1/4, fraction %
+0.392857142857
+11/28
+\end{lstlisting}
+
+\section{Perintah Multibaris, Daftar Variabel, dan Panduan}
+\begin{itemize}
+    \item \textbf{Perintah Multibaris:} Gunakan \texttt{[Ctrl]+[Enter]} untuk menyambung perintah ke baris berikutnya dengan tanda \texttt{...} di akhir baris, dan \texttt{[Ctrl]+[Backspace]} untuk menggabungkan kembali.
+    \item \textbf{Daftar Variabel:} Gunakan \texttt{listvar} untuk menampilkan semua variabel buatan pengguna (bersifat peka huruf besar/kecil, misal \texttt{d} berbeda dengan \texttt{D}), atau \texttt{listvar m\$} untuk mencari variabel tertentu. Gunakan \texttt{remvalue} untuk menghapus variabel.
+    \item \textbf{Panduan:} Tekan \texttt{[F1]} atau klik dua kali pada nama fungsi (seperti \texttt{intrandom}, \texttt{random}, atau \texttt{normal}) untuk membuka jendela panduan.
+\end{itemize}
+
+\begin{lstlisting}[style=emtstyle]
+>a=4; b=15; c=2; ...
+D=sqrt(b^2/(a^2*4)-c/a); ...
+-b/(2*a) + D, ...
+-b/(2*a) - D
+-0.138444501319
+-3.61155549868
+
+>listvar
+>remvalue a,b,c,D
+
+>intrandom(10,6)
+>random(10)
+>normal(10)
+\end{lstlisting}
+
+\section{Matriks dan Vektor}
+Vektor dan matriks didefinisikan dalam tanda kurung siku \texttt{[ ]}. Elemen dalam satu baris dipisahkan dengan koma (\texttt{,}), antar baris dipisahkan dengan titik koma (\texttt{;}), dan perkalian matriks menggunakan operator titik (\texttt{.}). Rentang nilai dapat dibuat dengan tanda titik dua (\texttt{:}).
+
+\begin{lstlisting}[style=emtstyle]
+// Contoh 1 & 2: Penjumlahan, pengurangan, dan perkalian matriks
+>A=[1,2;3,4]; B=[5,6;7,8];
+>A+B, A-B, A.B
+
+// Contoh 3: Perkalian matriks dengan vektor
+>A=[2,1;1,3]; v=[4;5];
+>A.v
+
+// Contoh 4: Operasi vektor
+>u=[2,4,6]; v=[1,3,5];
+>u+v, u-v, sum(u), mean(u)
+
+// Pendefinisian rentang nilai
+>c=1:5
+[1, 2, 3, 4, 5]
+>w=0:0.1:1
+>mean(w^2)
+0.35
+\end{lstlisting}
+
+\section{Bilangan Kompleks}
+Bilangan imajiner dituliskan dengan huruf besar \texttt{I} (ditampilkan dengan huruf kecil \texttt{i}). Fungsi pendukung meliputi \texttt{re(x)}, \texttt{im(x)}, \texttt{complex(x)}, \texttt{conj(x)}, \texttt{arg(x)}, \texttt{abs(x)}, dan \texttt{real(x)}. EMT tidak otomatis mengubah hasil bilangan riil ke kompleks tanpa fungsi \texttt{complex()} atau penambahan \texttt{0i}.
+
+\begin{lstlisting}[style=emtstyle]
+// Operasi dasar bilangan kompleks
+>z1=3+2*I; z2=4+5*I;
+>z1+z2, z1*z2
+
+// Bagian riil, imajiner, konjugat, argumen, dan modulus
+>z=2+3*I, re(z), im(z), conj(z), arg(z), deg(arg(z))
+2+3i
+2
+3
+2-3i
+0.982793723247
+56.309932474
+
+>abs(3+4*I)
+>sqrt(complex(-1))
+0+1i
+\end{lstlisting}
+
+\section{Matematika Simbolik (Maxima) dan Tampilan \LaTeX}
+Perhitungan matematika simbolis dikerjakan oleh Maxima dengan awalan tanda \texttt{\&}. Untuk perintah Maxima langsung digunakan awalan \texttt{::} (modus kompatibilitas) atau \texttt{:::} (sintaks asli Maxima dengan spasi). Ekspresi simbolik disimpan dengan \texttt{\&=}, dan substitusi nilai menggunakan kata kunci \texttt{with}.
+
+\begin{lstlisting}[style=emtstyle]
+// Pengembangan, faktorisasi, turunan, integral, dan persamaan
+>&expand((x+2)*(x+3))
+>&factor(x^2+7*x+12)
+>&diff(x^3+2*x^2+5*x+4,x)
+>&integrate(3*x^2+4*x+5,x)
+>&solve(x^2-5*x+6=0,x)
+
+// Perintah langsung Maxima
+>:: factor(1000)
+>::: binomial(5,2);
+>::: trigexpand(cos(x+y));
+
+// Menyimpan ekspresi simbolik dan substitusi
+>p1 &= (x^3+1)/(x+1)
+>&ratsimp(p1)
+>&p1 with x=3
+>&diff(p1,x)
+>&integrate(p1,x)
+\end{lstlisting}
+
+\subsection{Tampilan Matematika Simbolik dengan \LaTeX}
+Tambahkan tanda dolar (\texttt{\$}) di depan tanda \texttt{\&} untuk menampilkan hasil perhitungan simbolik dalam format \LaTeX\ (membutuhkan instalasi \LaTeX\ pada komputer):
+\begin{lstlisting}[style=emtstyle]
+>$&(a+b)^2
+>$&expand((a+b)^2), $&factor(x^2+5*x+6)
+>$&solve(a*x^2+b*x+c,x)
+>$&(a^2-b^2)/(a+b), $&ratsimp(%)
+\end{lstlisting}
+
+\section{Kesimpulan}
+Berdasarkan kegiatan pengenalan dan praktik penggunaan Euler Math Toolbox, dapat disimpulkan bahwa EMT merupakan perangkat lunak matematika yang memiliki berbagai fasilitas untuk membantu menyelesaikan permasalahan matematika, mulai dari perhitungan numerik, operasi matriks dan vektor, pengolahan bilangan kompleks, perhitungan simbolik, diferensiasi, integrasi, statistika, hingga penyelesaian sistem persamaan.
+
+Penggunaan EMT dapat membantu meningkatkan ketelitian dan efisiensi dalam menyelesaikan perhitungan matematika. Selain itu, fasilitas yang terintegrasi dengan Maxima dan POV-Ray memungkinkan pengguna melakukan perhitungan simbolik maupun visualisasi objek matematika sebagai alat bantu dalam pembelajaran dan penerapan matematika.
+
+\end{document}
+```[cite: 1]
