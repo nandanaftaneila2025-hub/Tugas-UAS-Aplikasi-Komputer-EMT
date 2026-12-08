@@ -6,7 +6,7 @@ Repository ini berisi kumpulan tugas Ujian Akhir Semester (UAS) mata kuliah Apli
 ## Identitas Mahasiswa
 - Nama: Nanda Naftaneila Fathiyyah
 - NIM: 25030630013
-- Kelas: Matematika B 2025
+- Kelas: Matematika E 2025
 
 ## Isi Repository
 Repository ini terdiri dari beberapa file dan dokumentasi, yaitu:
