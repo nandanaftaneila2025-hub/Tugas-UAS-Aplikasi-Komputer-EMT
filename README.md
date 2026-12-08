@@ -90,7 +90,7 @@ Semoga dokumentasi ini dapat memberikan gambaran mengenai proses pengerjaan tuga
 **Disusun oleh:**  
 Nanda Naftaneila Fathiyyah  
 NIM 25030630013  
-Matematika B 2025  
+Matematika E 2025  
 Universitas Negeri Yogyakarta
 
 **Tahun Akademik 2026**
